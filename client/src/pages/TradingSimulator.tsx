@@ -2,44 +2,75 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
-import { TrendingUp, TrendingDown, Plus, Minus } from "lucide-react";
 import { useState } from "react";
+import { TrendingUp, TrendingDown, Plus, Minus } from "lucide-react";
+
+interface Trade {
+  id: string;
+  pair: string;
+  type: "buy" | "sell";
+  entryPrice: number;
+  currentPrice: number;
+  lotSize: number;
+  profitLoss: number;
+  openTime: Date;
+}
 
 export default function TradingSimulator() {
   const { user } = useAuth();
-  const [balance, setBalance] = useState(10000);
-  const [openTrades, setOpenTrades] = useState<any[]>([]);
-  const [formData, setFormData] = useState({
-    pair: "EUR/USD",
-    type: "buy",
-    size: 1,
-    entryPrice: 1.0850,
-  });
+  const [trades, setTrades] = useState<Trade[]>([]);
+  const [selectedPair, setSelectedPair] = useState("EUR/USD");
+  const [tradeType, setTradeType] = useState<"buy" | "sell">("buy");
+  const [lotSize, setLotSize] = useState(1);
+  const [entryPrice, setEntryPrice] = useState(1.0850);
+  const [accountBalance, setAccountBalance] = useState(10000);
 
-  const { data: stats } = trpc.trading.getStats.useQuery();
-  const { data: simulations } = trpc.trading.getSimulations.useQuery();
+  const pairs = ["EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD"];
 
   const handleOpenTrade = () => {
-    const newTrade = {
-      id: Math.random(),
-      ...formData,
+    const newTrade: Trade = {
+      id: Math.random().toString(),
+      pair: selectedPair,
+      type: tradeType,
+      entryPrice,
+      currentPrice: entryPrice,
+      lotSize,
+      profitLoss: 0,
       openTime: new Date(),
-      currentPrice: formData.entryPrice + (Math.random() - 0.5) * 0.01,
     };
-    setOpenTrades([...openTrades, newTrade]);
+    setTrades([...trades, newTrade]);
   };
 
-  const closeTrade = (tradeId: number, closePrice: number) => {
-    const trade = openTrades.find((t) => t.id === tradeId);
+  const handleCloseTrade = (tradeId: string) => {
+    const trade = trades.find((t) => t.id === tradeId);
     if (trade) {
-      const pnl = trade.type === "buy" 
-        ? (closePrice - trade.entryPrice) * trade.size * 100000
-        : (trade.entryPrice - closePrice) * trade.size * 100000;
-      
-      setBalance(balance + pnl);
-      setOpenTrades(openTrades.filter((t) => t.id !== tradeId));
+      setAccountBalance(accountBalance + trade.profitLoss);
+      setTrades(trades.filter((t) => t.id !== tradeId));
     }
   };
+
+  const updateTradePrice = (tradeId: string, newPrice: number) => {
+    setTrades(
+      trades.map((trade) => {
+        if (trade.id === tradeId) {
+          const pips = (newPrice - trade.entryPrice) / 0.0001;
+          const direction = trade.type === "buy" ? 1 : -1;
+          const pipValue = 10 * trade.lotSize; // Simplified calculation
+          const profitLoss = pips * direction * pipValue;
+
+          return {
+            ...trade,
+            currentPrice: newPrice,
+            profitLoss,
+          };
+        }
+        return trade;
+      })
+    );
+  };
+
+  const totalOpenProfit = trades.reduce((sum, t) => sum + t.profitLoss, 0);
+  const totalEquity = accountBalance + totalOpenProfit;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900">
@@ -51,183 +82,260 @@ export default function TradingSimulator() {
       </div>
 
       <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Trading Area */}
-          <div className="lg:col-span-2 space-y-8">
-            {/* Account Info */}
-            <div className="grid grid-cols-3 gap-4">
-              <Card className="bg-slate-900/50 border-blue-800/30">
-                <CardContent className="pt-6">
-                  <p className="text-slate-400 text-sm">الرصيد</p>
-                  <p className="text-3xl font-bold text-white">${balance.toFixed(2)}</p>
-                </CardContent>
-              </Card>
-              <Card className="bg-slate-900/50 border-blue-800/30">
-                <CardContent className="pt-6">
-                  <p className="text-slate-400 text-sm">الصفقات المفتوحة</p>
-                  <p className="text-3xl font-bold text-white">{openTrades.length}</p>
-                </CardContent>
-              </Card>
-              <Card className="bg-slate-900/50 border-blue-800/30">
-                <CardContent className="pt-6">
-                  <p className="text-slate-400 text-sm">معدل الفوز</p>
-                  <p className="text-3xl font-bold text-white">{stats?.winRate.toFixed(1) || 0}%</p>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Open Trades */}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          {/* Control Panel */}
+          <div className="lg:col-span-1 space-y-6">
+            {/* Account Stats */}
             <Card className="bg-slate-900/50 border-blue-800/30">
               <CardHeader>
-                <CardTitle className="text-white">الصفقات المفتوحة</CardTitle>
+                <CardTitle className="text-white text-sm">حسابك</CardTitle>
               </CardHeader>
-              <CardContent>
-                {openTrades.length === 0 ? (
-                  <p className="text-slate-400 text-center py-8">لا توجد صفقات مفتوحة</p>
-                ) : (
-                  <div className="space-y-4">
-                    {openTrades.map((trade) => (
-                      <div key={trade.id} className="bg-slate-800/50 border border-blue-800/30 rounded-lg p-4 flex justify-between items-center">
-                        <div>
-                          <p className="text-white font-medium">{trade.pair}</p>
-                          <p className="text-slate-400 text-sm">
-                            {trade.type === "buy" ? "شراء" : "بيع"} - {trade.size} لوت
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-white">{trade.currentPrice.toFixed(4)}</p>
-                          <p className="text-slate-400 text-sm">السعر الحالي</p>
-                        </div>
-                        <Button
-                          size="sm"
-                          onClick={() => closeTrade(trade.id, trade.currentPrice + (Math.random() - 0.5) * 0.01)}
-                          className="bg-red-600 hover:bg-red-700"
-                        >
-                          إغلاق
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                )}
+              <CardContent className="space-y-3">
+                <div>
+                  <p className="text-slate-400 text-xs">الرصيد</p>
+                  <p className="text-white text-lg font-bold">
+                    ${accountBalance.toFixed(2)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-slate-400 text-xs">الأرباح المفتوحة</p>
+                  <p
+                    className={`text-lg font-bold ${
+                      totalOpenProfit >= 0 ? "text-green-400" : "text-red-400"
+                    }`}
+                  >
+                    ${totalOpenProfit.toFixed(2)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-slate-400 text-xs">إجمالي الأسهم</p>
+                  <p className="text-white text-lg font-bold">
+                    ${totalEquity.toFixed(2)}
+                  </p>
+                </div>
               </CardContent>
             </Card>
 
-            {/* Trade History */}
+            {/* Trade Controls */}
             <Card className="bg-slate-900/50 border-blue-800/30">
               <CardHeader>
-                <CardTitle className="text-white">سجل الصفقات</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {simulations && simulations.length > 0 ? (
-                  <div className="space-y-2">
-                    {simulations.slice(0, 5).map((sim) => (
-                      <div key={sim.id} className="flex justify-between items-center py-2 border-b border-blue-800/20">
-                        <span className="text-slate-300">{sim.currencyPair}</span>
-                        <span className={Number(sim.profitLoss) > 0 ? "text-green-400" : "text-red-400"}>
-                          ${Number(sim.profitLoss).toFixed(2)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-slate-400 text-center py-8">لا توجد صفقات سابقة</p>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Sidebar - Trade Form */}
-          <div className="space-y-6">
-            <Card className="bg-slate-900/50 border-blue-800/30">
-              <CardHeader>
-                <CardTitle className="text-white">فتح صفقة جديدة</CardTitle>
+                <CardTitle className="text-white text-sm">فتح صفقة</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
+                {/* Pair Selection */}
                 <div>
-                  <label className="text-slate-300 text-sm">زوج العملات</label>
+                  <label className="text-slate-300 text-sm block mb-2">
+                    الزوج
+                  </label>
                   <select
-                    value={formData.pair}
-                    onChange={(e) => setFormData({ ...formData, pair: e.target.value })}
-                    className="w-full bg-slate-800 border border-blue-800/30 rounded px-3 py-2 text-white mt-1"
+                    value={selectedPair}
+                    onChange={(e) => setSelectedPair(e.target.value)}
+                    className="w-full bg-slate-800 border border-blue-800/30 rounded px-3 py-2 text-white"
                   >
-                    <option>EUR/USD</option>
-                    <option>GBP/USD</option>
-                    <option>USD/JPY</option>
-                    <option>AUD/USD</option>
+                    {pairs.map((pair) => (
+                      <option key={pair} value={pair}>
+                        {pair}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
+                {/* Trade Type */}
                 <div>
-                  <label className="text-slate-300 text-sm">نوع الصفقة</label>
-                  <div className="flex gap-2 mt-1">
+                  <label className="text-slate-300 text-sm block mb-2">
+                    نوع الصفقة
+                  </label>
+                  <div className="flex gap-2">
                     <button
-                      onClick={() => setFormData({ ...formData, type: "buy" })}
-                      className={`flex-1 py-2 rounded ${formData.type === "buy" ? "bg-green-600" : "bg-slate-800 border border-blue-800/30"} text-white`}
+                      onClick={() => setTradeType("buy")}
+                      className={`flex-1 py-2 rounded font-medium transition ${
+                        tradeType === "buy"
+                          ? "bg-green-600 text-white"
+                          : "bg-slate-800 text-slate-300"
+                      }`}
                     >
-                      <TrendingUp className="w-4 h-4 inline mr-1" /> شراء
+                      شراء
                     </button>
                     <button
-                      onClick={() => setFormData({ ...formData, type: "sell" })}
-                      className={`flex-1 py-2 rounded ${formData.type === "sell" ? "bg-red-600" : "bg-slate-800 border border-blue-800/30"} text-white`}
+                      onClick={() => setTradeType("sell")}
+                      className={`flex-1 py-2 rounded font-medium transition ${
+                        tradeType === "sell"
+                          ? "bg-red-600 text-white"
+                          : "bg-slate-800 text-slate-300"
+                      }`}
                     >
-                      <TrendingDown className="w-4 h-4 inline mr-1" /> بيع
+                      بيع
                     </button>
                   </div>
                 </div>
 
+                {/* Lot Size */}
                 <div>
-                  <label className="text-slate-300 text-sm">حجم اللوت</label>
-                  <div className="flex gap-2 mt-1">
-                    <button onClick={() => setFormData({ ...formData, size: Math.max(0.1, formData.size - 0.1) })} className="bg-slate-800 border border-blue-800/30 p-2 rounded text-white">
+                  <label className="text-slate-300 text-sm block mb-2">
+                    حجم اللوت
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setLotSize(Math.max(0.1, lotSize - 0.1))}
+                      className="bg-slate-800 hover:bg-slate-700 text-white p-2 rounded"
+                    >
                       <Minus className="w-4 h-4" />
                     </button>
                     <input
                       type="number"
-                      value={formData.size}
-                      onChange={(e) => setFormData({ ...formData, size: parseFloat(e.target.value) })}
-                      className="flex-1 bg-slate-800 border border-blue-800/30 rounded px-3 py-2 text-white"
+                      value={lotSize}
+                      onChange={(e) => setLotSize(parseFloat(e.target.value))}
+                      className="flex-1 bg-slate-800 border border-blue-800/30 rounded px-3 py-2 text-white text-center"
                     />
-                    <button onClick={() => setFormData({ ...formData, size: formData.size + 0.1 })} className="bg-slate-800 border border-blue-800/30 p-2 rounded text-white">
+                    <button
+                      onClick={() => setLotSize(lotSize + 0.1)}
+                      className="bg-slate-800 hover:bg-slate-700 text-white p-2 rounded"
+                    >
                       <Plus className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
+                {/* Entry Price */}
                 <div>
-                  <label className="text-slate-300 text-sm">سعر الدخول</label>
+                  <label className="text-slate-300 text-sm block mb-2">
+                    سعر الدخول
+                  </label>
                   <input
                     type="number"
-                    value={formData.entryPrice}
-                    onChange={(e) => setFormData({ ...formData, entryPrice: parseFloat(e.target.value) })}
-                    className="w-full bg-slate-800 border border-blue-800/30 rounded px-3 py-2 text-white mt-1"
+                    value={entryPrice}
+                    onChange={(e) => setEntryPrice(parseFloat(e.target.value))}
                     step="0.0001"
+                    className="w-full bg-slate-800 border border-blue-800/30 rounded px-3 py-2 text-white"
                   />
                 </div>
 
-                <Button onClick={handleOpenTrade} className="w-full bg-blue-600 hover:bg-blue-700 text-lg py-6">
+                {/* Open Trade Button */}
+                <Button
+                  onClick={handleOpenTrade}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                >
                   فتح صفقة
                 </Button>
               </CardContent>
             </Card>
+          </div>
 
-            {/* Statistics */}
+          {/* Open Trades */}
+          <div className="lg:col-span-3 space-y-6">
             <Card className="bg-slate-900/50 border-blue-800/30">
               <CardHeader>
-                <CardTitle className="text-white text-sm">الإحصائيات</CardTitle>
+                <CardTitle className="text-white">
+                  الصفقات المفتوحة ({trades.length})
+                </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3 text-sm">
-                <div>
-                  <p className="text-slate-400">إجمالي الصفقات</p>
-                  <p className="text-white font-bold">{stats?.totalTrades || 0}</p>
-                </div>
-                <div>
-                  <p className="text-slate-400">الصفقات الرابحة</p>
-                  <p className="text-green-400 font-bold">{stats?.winningTrades || 0}</p>
-                </div>
-                <div>
-                  <p className="text-slate-400">الصفقات الخاسرة</p>
-                  <p className="text-red-400 font-bold">{stats?.losingTrades || 0}</p>
-                </div>
+              <CardContent>
+                {trades.length === 0 ? (
+                  <p className="text-slate-400 text-center py-8">
+                    لا توجد صفقات مفتوحة
+                  </p>
+                ) : (
+                  <div className="space-y-4">
+                    {trades.map((trade) => (
+                      <div
+                        key={trade.id}
+                        className="bg-slate-800/50 border border-blue-800/30 rounded-lg p-4"
+                      >
+                        <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mb-4">
+                          <div>
+                            <p className="text-slate-400 text-sm">الزوج</p>
+                            <p className="text-white font-bold">
+                              {trade.pair}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-slate-400 text-sm">النوع</p>
+                            <p
+                              className={`font-bold ${
+                                trade.type === "buy"
+                                  ? "text-green-400"
+                                  : "text-red-400"
+                              }`}
+                            >
+                              {trade.type === "buy" ? "شراء" : "بيع"}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-slate-400 text-sm">
+                              سعر الدخول
+                            </p>
+                            <p className="text-white font-bold">
+                              {trade.entryPrice.toFixed(4)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-slate-400 text-sm">
+                              السعر الحالي
+                            </p>
+                            <p className="text-white font-bold">
+                              {trade.currentPrice.toFixed(4)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-slate-400 text-sm">اللوت</p>
+                            <p className="text-white font-bold">
+                              {trade.lotSize}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-slate-400 text-sm">الربح/الخسارة</p>
+                            <p
+                              className={`font-bold ${
+                                trade.profitLoss >= 0
+                                  ? "text-green-400"
+                                  : "text-red-400"
+                              }`}
+                            >
+                              ${trade.profitLoss.toFixed(2)}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex gap-2">
+                          <input
+                            type="number"
+                            value={trade.currentPrice}
+                            onChange={(e) =>
+                              updateTradePrice(
+                                trade.id,
+                                parseFloat(e.target.value)
+                              )
+                            }
+                            step="0.0001"
+                            placeholder="السعر الجديد"
+                            className="flex-1 bg-slate-700 border border-blue-800/30 rounded px-3 py-2 text-white text-sm"
+                          />
+                          <Button
+                            onClick={() => handleCloseTrade(trade.id)}
+                            className="bg-red-600 hover:bg-red-700 text-white"
+                          >
+                            إغلاق
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Trading Tips */}
+            <Card className="bg-slate-900/50 border-blue-800/30">
+              <CardHeader>
+                <CardTitle className="text-white text-sm">نصائح التداول</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2 text-slate-300 text-sm">
+                  <li>• استخدم أحجام لوت صغيرة عند البدء</li>
+                  <li>• حدد مستويات وقف الخسارة والأرباح</li>
+                  <li>• لا تتاجر برأس مال كامل</li>
+                  <li>• تدرب على الصفقات الصغيرة أولاً</li>
+                </ul>
               </CardContent>
             </Card>
           </div>

@@ -1,0 +1,193 @@
+{
+  "curriculum": {
+    "beginner": [
+      {
+        "id": 1,
+        "title": "ما هو الفوركس",
+        "description": "مقدمة شاملة عن سوق الفوركس وأهميته",
+        "level": "beginner",
+        "unitNumber": 1,
+        "lessonNumber": 1,
+        "estimatedMinutes": 25,
+        "videoUrl": "https://example.com/videos/lesson-1.mp4",
+        "content": "الفوركس (Foreign Exchange) هو سوق تبادل العملات الأجنبية، وهو أكبر سوق مالي في العالم من حيث حجم التداول اليومي...",
+        "practicalExample": "مثال عملي: عندما تسافر إلى الخارج وتحتاج إلى تحويل أموالك من عملة إلى أخرى، أنت تشارك في سوق الفوركس",
+        "resources": [
+          {"title": "شرح الفوركس للمبتدئين", "url": "https://example.com/resource-1", "type": "article"},
+          {"title": "قناة تعليم الفوركس", "url": "https://example.com/channel-1", "type": "video"}
+        ],
+        "quiz": [
+          {"question": "ما هو الفوركس؟", "options": ["سوق تبادل العملات", "سوق الأسهم", "سوق العقود الآجلة"], "correct": 0},
+          {"question": "ما هو حجم سوق الفوركس اليومي تقريباً؟", "options": ["5 تريليون دولار", "1 تريليون دولار", "500 مليار دولار"], "correct": 0}
+        ]
+      },
+      {
+        "id": 2,
+        "title": "ماذا نتداول في الفوركس",
+        "description": "شرح أزواج العملات والأساسيات",
+        "level": "beginner",
+        "unitNumber": 1,
+        "lessonNumber": 2,
+        "estimatedMinutes": 30,
+        "videoUrl": "https://example.com/videos/lesson-2.mp4",
+        "content": "في سوق الفوركس نتداول أزواج العملات. كل زوج يتكون من عملة أساسية وعملة مقابلة...",
+        "practicalExample": "مثال: EUR/USD - نشتري اليورو ونبيع الدولار",
+        "resources": [
+          {"title": "أزواج العملات الرئيسية", "url": "https://example.com/resource-2", "type": "article"}
+        ],
+        "quiz": [
+          {"question": "ماذا يعني EUR/USD؟", "options": ["شراء يورو وبيع دولار", "شراء دولار وبيع يورو", "تبادل متساوي"], "correct": 0}
+        ]
+      },
+      {
+        "id": 3,
+        "title": "من أين تأتي أسعار الصرف",
+        "description": "آلية تحديد أسعار الصرف في السوق",
+        "level": "beginner",
+        "unitNumber": 1,
+        "lessonNumber": 3,
+        "estimatedMinutes": 28,
+        "videoUrl": "https://example.com/videos/lesson-3.mp4",
+        "content": "أسعار الصرف تتحدد بناءً على العرض والطلب في السوق...",
+        "practicalExample": "عندما يزداد الطلب على اليورو، يرتفع سعره مقابل الدولار",
+        "resources": [],
+        "quiz": []
+      },
+      {
+        "id": 4,
+        "title": "تصنيف العملات وأنواعها",
+        "description": "تصنيفات العملات الرئيسية والثانوية والغريبة",
+        "level": "beginner",
+        "unitNumber": 1,
+        "lessonNumber": 4,
+        "estimatedMinutes": 32,
+        "videoUrl": "https://example.com/videos/lesson-4.mp4",
+        "content": "تنقسم العملات إلى ثلاث فئات: العملات الرئيسية (Major)، والعملات الثانوية (Minor)، والعملات الغريبة (Exotic)...",
+        "practicalExample": "EUR, GBP, JPY تعتبر عملات رئيسية",
+        "resources": [],
+        "quiz": []
+      },
+      {
+        "id": 5,
+        "title": "أنواع الصفقات في الفوركس",
+        "description": "8 أنواع من الصفقات وتصنيفاتها",
+        "level": "beginner",
+        "unitNumber": 1,
+        "lessonNumber": 5,
+        "estimatedMinutes": 35,
+        "videoUrl": "https://example.com/videos/lesson-5.mp4",
+        "content": "هناك 8 أنواع رئيسية من الصفقات...",
+        "practicalExample": "",
+        "resources": [],
+        "quiz": []
+      },
+      {
+        "id": 6,
+        "title": "ما هو البيب",
+        "description": "شرح وحدة البيب (Pip) في التداول",
+        "level": "beginner",
+        "unitNumber": 1,
+        "lessonNumber": 6,
+        "estimatedMinutes": 20,
+        "videoUrl": "https://example.com/videos/lesson-6.mp4",
+        "content": "البيب هو أصغر وحدة تغيير في سعر الزوج...",
+        "practicalExample": "إذا تحرك EUR/USD من 1.0850 إلى 1.0851، فقد تحرك بيب واحد",
+        "resources": [],
+        "quiz": []
+      },
+      {
+        "id": 7,
+        "title": "ما هو اللوت وأنواعه",
+        "description": "شرح حجم اللوت والأنواع المختلفة",
+        "level": "beginner",
+        "unitNumber": 1,
+        "lessonNumber": 7,
+        "estimatedMinutes": 25,
+        "videoUrl": "https://example.com/videos/lesson-7.mp4",
+        "content": "اللوت هو وحدة قياس حجم الصفقة...",
+        "practicalExample": "1 لوت قياسي = 100,000 وحدة من العملة الأساسية",
+        "resources": [],
+        "quiz": []
+      },
+      {
+        "id": 8,
+        "title": "السبريد والكومشن والسواب",
+        "description": "تكاليف التداول الرئيسية",
+        "level": "beginner",
+        "unitNumber": 1,
+        "lessonNumber": 8,
+        "estimatedMinutes": 30,
+        "videoUrl": "https://example.com/videos/lesson-8.mp4",
+        "content": "السبريد هو الفرق بين سعر الشراء والبيع...",
+        "practicalExample": "",
+        "resources": [],
+        "quiz": []
+      },
+      {
+        "id": 9,
+        "title": "اختبار المستوى الأول",
+        "description": "اختبار شامل للمفاهيم الأساسية",
+        "level": "beginner",
+        "unitNumber": 1,
+        "lessonNumber": 9,
+        "estimatedMinutes": 45,
+        "videoUrl": "",
+        "content": "اختبار تقييمي شامل",
+        "practicalExample": "",
+        "resources": [],
+        "quiz": [
+          {"question": "السؤال 1", "options": ["خيار 1", "خيار 2", "خيار 3"], "correct": 0},
+          {"question": "السؤال 2", "options": ["خيار 1", "خيار 2", "خيار 3"], "correct": 1}
+        ]
+      }
+    ],
+    "intermediate": [
+      {
+        "id": 10,
+        "title": "من هو عدوك في السوق",
+        "description": "المشاركون في سوق الفوركس",
+        "level": "intermediate",
+        "unitNumber": 2,
+        "lessonNumber": 1,
+        "estimatedMinutes": 28,
+        "videoUrl": "https://example.com/videos/lesson-10.mp4",
+        "content": "في سوق الفوركس، أنت تتنافس مع عدة أطراف...",
+        "practicalExample": "",
+        "resources": [],
+        "quiz": []
+      }
+    ],
+    "advanced": [
+      {
+        "id": 28,
+        "title": "القنوات السعرية",
+        "description": "تحليل القنوات السعرية المتقدم",
+        "level": "advanced",
+        "unitNumber": 3,
+        "lessonNumber": 1,
+        "estimatedMinutes": 40,
+        "videoUrl": "https://example.com/videos/lesson-28.mp4",
+        "content": "القنوات السعرية هي أداة قوية في التحليل الفني...",
+        "practicalExample": "",
+        "resources": [],
+        "quiz": []
+      }
+    ],
+    "institutional": [
+      {
+        "id": 54,
+        "title": "مقدمة في فيزياء الاقتصاد",
+        "description": "تطبيق الفيزياء على الأسواق المالية",
+        "level": "institutional",
+        "unitNumber": 4,
+        "lessonNumber": 1,
+        "estimatedMinutes": 50,
+        "videoUrl": "https://example.com/videos/lesson-54.mp4",
+        "content": "فيزياء الاقتصاد تطبق مبادئ الفيزياء على الأسواق...",
+        "practicalExample": "",
+        "resources": [],
+        "quiz": []
+      }
+    ]
+  }
+}
