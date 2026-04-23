@@ -8,8 +8,9 @@ import { useState } from "react";
 
 export default function LessonDetail() {
   const { user } = useAuth();
-  const { id } = useParams();
-  const lessonId = parseInt(id || "0");
+  const params = useParams();
+  const id = params?.id || "0";
+  const lessonId = parseInt(id);
   const [showQuiz, setShowQuiz] = useState(false);
 
   const { data: lesson } = trpc.lessons.getWithQuiz.useQuery(lessonId);
@@ -63,7 +64,7 @@ export default function LessonDetail() {
               <CardContent className="space-y-4">
                 <div className="prose prose-invert max-w-none">
                   <p className="text-slate-300 leading-relaxed">
-                    {lesson.lesson.fullContent || "محتوى الدرس التفصيلي سيظهر هنا مع شرح مفصل لجميع المفاهيم الأساسية والتطبيقات العملية."}
+                    {lesson.lesson.contentText || "محتوى الدرس التفصيلي سيظهر هنا مع شرح مفصل لجميع المفاهيم الأساسية والتطبيقات العملية."}
                   </p>
                 </div>
               </CardContent>
@@ -101,7 +102,7 @@ export default function LessonDetail() {
                     <div key={idx} className="space-y-3">
                       <p className="text-white font-medium">{idx + 1}. {question.questionText}</p>
                       <div className="space-y-2">
-                        {JSON.parse(question.options || "[]").map((option: string, optIdx: number) => (
+                        {Array.isArray(question.options) && question.options.map((option: string, optIdx: number) => (
                           <label key={optIdx} className="flex items-center gap-3 cursor-pointer">
                             <input type="radio" name={`q${idx}`} className="w-4 h-4" />
                             <span className="text-slate-300">{option}</span>
@@ -157,10 +158,6 @@ export default function LessonDetail() {
                 <div>
                   <p className="text-slate-400">المستوى</p>
                   <p className="text-white font-medium capitalize">{lesson.lesson.level}</p>
-                </div>
-                <div>
-                  <p className="text-slate-400">المدة المتوقعة</p>
-                  <p className="text-white font-medium">{lesson.lesson.estimatedMinutes} دقيقة</p>
                 </div>
                 <div>
                   <p className="text-slate-400">عدد الأسئلة</p>
